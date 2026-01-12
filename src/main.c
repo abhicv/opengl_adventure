@@ -34,7 +34,7 @@ f32 fov = 45;
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 900
 
-void Render(Mesh mesh, unsigned int shaderProgram, unsigned int texture)
+void render(Mesh mesh, unsigned int shaderProgram, unsigned int texture)
 {
     glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(mesh.vao);
@@ -129,11 +129,11 @@ int main(int argc, char *argv[])
     // Mesh mesh = load_obj("assets/teapot.obj");
     Mesh mesh = load_obj("assets/monkey.obj");
     
-    // unsigned int texture = CreateTexture("assets/House_Albedo.png");
-    unsigned int texture = CreateTexture("assets/uvgrid.png");
-    // unsigned int texture = CreateTexture("assets/colorgrid.png");
-    unsigned int shader = CreateShaderProgram("shaders/simple_lit.vert", "shaders/toon_lit.frag");
-    unsigned int shaderUnlit = CreateShaderProgram("shaders/unlit.vert", "shaders/unlit.frag");
+    // unsigned int texture = load_texture("assets/House_Albedo.png");
+    unsigned int texture = load_texture("assets/uvgrid.png");
+    // unsigned int texture = load_texture("assets/colorgrid.png");
+    unsigned int shader = load_shader("shaders/simple_lit.vert", "shaders/toon_lit.frag");
+    unsigned int shaderUnlit = load_shader("shaders/unlit.vert", "shaders/unlit.frag");
     
     //camera
     Vector3 camPosition = {0.0f, 0.0f, 0.0f};
@@ -216,7 +216,7 @@ int main(int argc, char *argv[])
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
     
-    unsigned int uiShader = CreateShaderProgram("shaders/ui.vert", "shaders/ui.frag");
+    unsigned int uiShader = load_shader("shaders/ui.vert", "shaders/ui.frag");
     
     Matrix4x4 uiProjection =  CreateOrthoProjectionMatrix(SCREEN_WIDTH, 0, SCREEN_HEIGHT, 0, 0, 1);
     unsigned int uiProjLoc = glGetUniformLocation(uiShader, "projection");
@@ -338,7 +338,7 @@ int main(int argc, char *argv[])
         glUniform3fv(lightPosLoc, 1, &lightPos[0]);
         
         // Render_2(mesh, shader, texture);
-        // Render(mesh, shader, texture);
+        // render(mesh, shader, texture);
         Render_3(mesh, shader, texture);
         
         int size = 3;
@@ -370,7 +370,7 @@ int main(int argc, char *argv[])
         modelLoc = glGetUniformLocation(shaderUnlit, "model");
         glUseProgram(shaderUnlit);
         glUniformMatrix4fv(modelLoc, 1, GL_TRUE, (GLfloat*)model.mat);
-        Render(lightMesh, shaderUnlit, texture);
+        render(lightMesh, shaderUnlit, texture);
         
 #if 1
         //Rendering UI

@@ -15,6 +15,7 @@
 
 #include "opengl_renderer.c"
 #include "entity.c"
+#include "util.c"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "../STB/stb_image_write.h"
@@ -28,35 +29,6 @@ f32 fov = 45;
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 900
-
-void save_depthmap_to_png(u32 shadowFBO) {
-
-    u32 width = SHADOW_MAP_SIZE;
-    u32 height = SHADOW_MAP_SIZE;
-
-    float *depthPixels = (float *)malloc(SHADOW_MAP_SIZE * SHADOW_MAP_SIZE * sizeof(float));
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
-    glReadPixels(0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, GL_DEPTH_COMPONENT, GL_FLOAT, depthPixels);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    unsigned char *bytePixels = (unsigned char *)malloc(width * height);
-
-    for (int y = 0; y < height; y++)
-    {
-        for (int x = 0; x < width; x++)
-        {
-            float depth = depthPixels[y * width + x];
-            bytePixels[(height - 1 - y) * width + x] = (unsigned char)(depth * 255.0f);
-        }
-    }
-
-    stbi_write_png("depth.png", width, height, 1, bytePixels, width);
-
-    printf("saved depthmap to depth.png\n");
-
-    free(depthPixels);
-    free(bytePixels);
-}
 
 int main(int argc, char *argv[])
 {
@@ -107,12 +79,12 @@ int main(int argc, char *argv[])
     // Mesh mesh = load_obj("assets/monkey.obj");
     // Mesh mesh = load_obj("assets/generator.obj");
 
-    u32 texture = CreateTexture("assets/uvgrid.png");
-    u32 shader = CreateShaderProgram("shaders/simple_lit_shadow.vert", "shaders/simple_lit_shadow.frag");
-    // u32 shader = CreateShaderProgram("shaders/simple_lit.vert", "shaders/toon_lit.frag");
-    u32 shadowShader = CreateShaderProgram("shaders/unlit.vert", "shaders/unlit.frag");
-    // u32 shader = CreateShaderProgram("shaders/simple_lit.vert", "shaders/toon_outline_lit.frag");
-    u32 shaderUnlit = CreateShaderProgram("shaders/unlit.vert", "shaders/unlit.frag");
+    u32 texture = load_texture("assets/uvgrid.png");
+    u32 shader = load_shader("shaders/simple_lit_shadow.vert", "shaders/simple_lit_shadow.frag");
+    // u32 shader = load_shader("shaders/simple_lit.vert", "shaders/toon_lit.frag");
+    u32 shadowShader = load_shader("shaders/unlit.vert", "shaders/unlit.frag");
+    // u32 shader = load_shader("shaders/simple_lit.vert", "shaders/toon_outline_lit.frag");
+    u32 shaderUnlit = load_shader("shaders/unlit.vert", "shaders/unlit.frag");
 
     Entity planeEntity = {0};
     planeEntity.mesh = planeMesh;
@@ -237,7 +209,7 @@ int main(int argc, char *argv[])
             {
                 if (event.key.keysym.sym == SDLK_v)
                 {
-                    save_depthmap_to_png(shadowFBO);
+                    save_depthmap_to_png(shadowFBO, SHADOW_MAP_SIZE);
                 }                
             }
             else if (event.type == SDL_KEYDOWN)
@@ -360,7 +332,7 @@ int main(int argc, char *argv[])
             glBindTexture(GL_TEXTURE_2D, shadowMap);
             glUniform1i(glGetUniformLocation(entities[i].shaderProgram, "shadowMap"), 1);
 
-            Render(entities[i].mesh, entities[i].shaderProgram, entities[i].texture);
+            render(entities[i].mesh, entities[i].shaderProgram, entities[i].texture);
         }
 
         {
@@ -398,7 +370,7 @@ int main(int argc, char *argv[])
             u32 modelLoc = glGetUniformLocation(shaderUnlit, "model");
             glUniformMatrix4fv(modelLoc, 1, GL_TRUE, (f32 *)model.mat);
 
-            Render(lightMesh, shaderUnlit, texture);
+            render(lightMesh, shaderUnlit, texture);
         }
 
         SDL_GL_SwapWindow(window);

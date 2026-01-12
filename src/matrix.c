@@ -323,23 +323,30 @@ Matrix4x4 Matrix4x4Inverse(Matrix4x4 m)
     
     float det = Matrix4x4Determinant(m);
     
+    // Matrix4x4 result = {
+    //     a00 / det,
+    //     a01 / det,
+    //     a02 / det,
+    //     a03 / det,
+    //     a10 / det,
+    //     a11 / det,
+    //     a12 / det,
+    //     a13 / det,
+    //     a20 / det,
+    //     a21 / det,
+    //     a22 / det,
+    //     a23 / det,
+    //     a30 / det,
+    //     a31 / det,
+    //     a32 / det,
+    //     a33 / det,
+    // };
+
     Matrix4x4 result = {
-        a00 / det,
-        a01 / det,
-        a02 / det,
-        a03 / det,
-        a10 / det,
-        a11 / det,
-        a12 / det,
-        a13 / det,
-        a20 / det,
-        a21 / det,
-        a22 / det,
-        a23 / det,
-        a30 / det,
-        a31 / det,
-        a32 / det,
-        a33 / det,
+        a00 / det, a10 / det, a20 / det, a30 / det,  // Column 0
+        a01 / det, a11 / det, a21 / det, a31 / det,  // Column 1
+        a02 / det, a12 / det, a22 / det, a32 / det,  // Column 2
+        a03 / det, a13 / det, a23 / det, a33 / det   // Column 3
     };
     
     return result;
@@ -421,6 +428,17 @@ Matrix4x4 Matrix4x4Multiply(Matrix4x4 m1, Matrix4x4 m2)
         m1.mat[3][2] * m2.mat[2][3] + m1.mat[3][3] * m2.mat[3][3];
     
     return resultMat;
+}
+
+Vector4 Matrix4x4MultiplyVector4(Matrix4x4 m, Vector4 v) {
+    Vector4 result;
+
+    result.x = m.mat[0][0] * v.x + m.mat[0][1] * v.y + m.mat[0][2] * v.z + m.mat[0][3] * v.w;
+    result.y = m.mat[1][0] * v.x + m.mat[1][1] * v.y + m.mat[1][2] * v.z + m.mat[1][3] * v.w;
+    result.z = m.mat[2][0] * v.x + m.mat[2][1] * v.y + m.mat[2][2] * v.z + m.mat[2][3] * v.w;
+    result.w = m.mat[3][0] * v.x + m.mat[3][1] * v.y + m.mat[3][2] * v.z + m.mat[3][3] * v.w;
+
+    return result;
 }
 
 Matrix4x4 Scale(float x, float y, float z)

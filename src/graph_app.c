@@ -32,7 +32,7 @@ f32 fov = 45;
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 900
 
-void Render(Mesh mesh, unsigned int shaderProgram, unsigned int texture)
+void render(Mesh mesh, unsigned int shaderProgram, unsigned int texture)
 {
     glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(mesh.vao);
@@ -348,9 +348,9 @@ int main(int argc, char *argv[])
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     
     Mesh mesh = GenerateMesh();
-    unsigned int texture = CreateTexture("assets/uvgrid.png");
-    unsigned int shader = CreateShaderProgram("shaders/graph.vert", "shaders/graph.frag");
-    unsigned int shaderOutline = CreateShaderProgram("shaders/unlit.vert", "shaders/unlit.frag");
+    unsigned int texture = load_texture("assets/uvgrid.png");
+    unsigned int shader = load_shader("shaders/graph.vert", "shaders/graph.frag");
+    unsigned int shaderOutline = load_shader("shaders/unlit.vert", "shaders/unlit.frag");
     
     //camera
     Vector3 camPosition = {0.0f, 0.0f, 0.0f};
@@ -432,7 +432,7 @@ int main(int argc, char *argv[])
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
     
-    unsigned int uiShader = CreateShaderProgram("shaders/ui.vert", "shaders/ui.frag");
+    unsigned int uiShader = load_shader("shaders/ui.vert", "shaders/ui.frag");
     
     Matrix4x4 uiProjection =  CreateOrthoProjectionMatrix(SCREEN_WIDTH, 0, SCREEN_HEIGHT, 0, 0, 1);
     unsigned int uiProjLoc = glGetUniformLocation(uiShader, "projection");
@@ -546,7 +546,7 @@ int main(int argc, char *argv[])
         glUseProgram(shaderOutline);
         glUniformMatrix4fv(projLoc, 1, GL_TRUE, (GLfloat*)projection.mat);
         
-        Render(mesh, shader, texture);
+        render(mesh, shader, texture);
         RenderOutline(mesh, shaderOutline);
         
         //Rendering UI

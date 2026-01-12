@@ -1,13 +1,10 @@
 #version 330 core
 
-in vec2 textureCoord;
-
-uniform sampler2D textureData;
-
 out vec4 fragColor;
+
+uniform vec3 color;
 
 void main()
 {
-    //fragColor = texture(textureData, textureCoord);
-    fragColor = vec4(1.0, 1.0, 1.0, 1.0);
+    fragColor = vec4(color, 1.0);
 }

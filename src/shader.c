@@ -23,7 +23,7 @@ char *LoadFileNullTerminate(const char *shaderFileName)
     return shaderCode;
 }
 
-unsigned int CreateShaderProgram(const char *vertexShaderFile, const char *fragmentShaderFile)
+unsigned int load_shader(const char *vertexShaderFile, const char *fragmentShaderFile)
 {
     int status = 0;
     char infoLog[512] = {0};

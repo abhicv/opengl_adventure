@@ -185,7 +185,7 @@ int main(int argc, char *argv[])
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
-    u32 uiShader = CreateShaderProgram("shaders/simple.vert", "shaders/simple.frag");
+    u32 uiShader = load_shader("shaders/simple.vert", "shaders/simple.frag");
 
     glUseProgram(uiShader);
 
