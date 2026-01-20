@@ -75,12 +75,12 @@ void main()
 
     // reflection
     vec2 ndc = (fragPosClipSpace.xy / fragPosClipSpace.w) * 0.5 + 0.5;    
-    float distortionX = sin(fragPos.x * 10 + time) * 0.005;
-    float distortionY = cos(fragPos.y * 10 + time) * 0.005;
+    float distortionX = sin(fragPos.x * 5 + time) * 0.005;
+    float distortionY = cos(fragPos.y * 5 + time) * 0.005;
     vec2 distortedNDC = ndc + vec2(distortionX, distortionY);
     vec3 reflectionColor = texture(reflectionMap, distortedNDC).rgb;
 
-    vec3 deepBlue = vec3(0.02, 0.1, 0.2);
+    vec3 deepBlue = vec3(0.02, 0.1, 0.4);
 
     vec3 baseColor = mix(deepBlue, envReflectColor, fresnel);
     baseColor = mix(deepBlue, reflectionColor, fresnel);

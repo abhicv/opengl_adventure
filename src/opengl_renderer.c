@@ -57,13 +57,8 @@ void shadow_pass(Entity entities[], u32 entityCount, u32 shadowFBO, u32 shadowSh
     glDisable(GL_CULL_FACE);
 }
 
-#define REFLECTION_MAP_SIZE 1024
-
 void water_reflection_pass(Entity entities[], u32 entityCount, u32 frameBuffer, Matrix4x4 projection, Matrix4x4 view)  
 {
-    // glEnable(GL_CULL_FACE);
-    // glCullFace(GL_BACK);
-
     glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
@@ -99,7 +94,6 @@ void water_reflection_pass(Entity entities[], u32 entityCount, u32 frameBuffer, 
         glBindVertexArray(0);
     }
     
-    // glDisable(GL_CULL_FACE);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 

@@ -16,6 +16,7 @@
 #include "opengl_renderer.c"
 #include "entity.c"
 #include "util.c"
+#include "ui.c"
 
 // to set DPI awareness on windows
 #include <shellscalingapi.h>
@@ -26,17 +27,44 @@ f32 fov = 60;
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 900
 
+float hash(float n) {
+    float x = sin(n) * 43758.5453123;
+    return x - floor(x);
+}
+
+float sum_of_sines_waves(f32 x, f32 y, float time, int numWaves) {
+
+    float totalHeight = 0.0;
+    
+    float amp = 0.08;   
+    float freq = 0.8;  
+    float speed = 1.0; 
+    
+    for (int i = 0; i < numWaves; i++) {
+        float angle = hash((float)i) * 6.28318; 
+        f32 dirX = cosf(angle);
+        f32 dirY = sinf(angle);
+        float wave = sin((dirX * x + dirY * y) * freq + time * speed);
+        wave = exp(wave) - 1.0;
+        totalHeight += wave * amp;
+        amp *= 0.5;   
+        freq *= 2.0;  
+        speed *= 1.3; 
+    }
+    
+    return totalHeight;
+}
+
 f32 get_wave_height(f32 x, f32 y, f32 time) {
-    f32 wave = sin(y * 8.0 + time) * 0.05;
-    wave += cos(x * 10.0 + time * 1.5) * 0.05;
+    // f32 wave = sin(y * 8.0 + time) * 0.05;
+    // wave += cos(x * 10.0 + time * 1.5) * 0.05;
+    f32 wave = sum_of_sines_waves(x, y, time, 5);
     return wave;
 }
 
 float lerp(float a, float b, float t) {
-    // Ensure t stays between 0 and 1
     if (t < 0.0f) t = 0.0f;
-    if (t > 1.0f) t = 1.0f;
-    
+    if (t > 1.0f) t = 1.0f;    
     return a + t * (b - a);
 }
 
@@ -158,9 +186,9 @@ int main(int argc, char *argv[])
 
     Mesh boatMesh = load_obj("assets/paper_boat.obj");
     Mesh skyBoxMesh = create_cube(10000.0);
-    Mesh waterMesh = create_grid(100, 100);
+    Mesh waterMesh = create_grid(200, 100);
     Mesh lightMesh = load_obj("assets/cube.obj");
-    Mesh terrainMesh = generate_terrain(200, 100, 10);
+    Mesh terrainMesh = generate_terrain(200, 100, 4);
 
     u32 texture = load_texture("assets/uvgrid.png");
     u32 papertexture = load_texture("assets/paper_texture.jpg");
@@ -243,7 +271,7 @@ int main(int argc, char *argv[])
 
     // SDL_SetRelativeMouseMode(SDL_TRUE);
 
-    f32 lightPos[3] = {0.0f, 1.0f, 0.1f};
+    f32 lightPos[3] = {0.0f, 1.0f, 0.5f};
 
     f32 angle = 0.0f;
 
@@ -334,29 +362,27 @@ int main(int argc, char *argv[])
         camPosition.z += entities[1].position.z;
 
         // get wave height at boat postion
-        // f32 targetHeight = get_wave_height(entities[1].position.x, entities[1].position.y, time);
+        f32 targetHeight = get_wave_height(entities[1].position.x, entities[1].position.y, time);
+        entities[1].position.z = targetHeight;
+
         // entities[1].position.z = lerp(entities[1].position.z, targetHeight - 0.05f, 0.8f);
 
-        // float boatLength = 1.0f;
-        // float boatWidth = 0.2f;
-        // float forwardH = get_wave_height(entities[1].position.x + boatLength, entities[1].position.y, time);
-        // float backwardH = get_wave_height(entities[1].position.x - boatLength, entities[1].position.y, time);
-        // float leftH    = get_wave_height(entities[1].position.x, entities[1].position.y - boatWidth, time);
-        // float rightH   = get_wave_height(entities[1].position.x, entities[1].position.y + boatWidth, time);
-        // float pitch = atan2f(backwardH - forwardH, boatLength * 10.0f);
-        // float roll  = atan2f(leftH - rightH, boatWidth * 10.0f);
+        float boatLength = 1.0f;
+        float boatWidth = 0.2f;
+        float forwardH = get_wave_height(entities[1].position.x + boatLength, entities[1].position.y, time);
+        float backwardH = get_wave_height(entities[1].position.x - boatLength, entities[1].position.y, time);
+        float leftH    = get_wave_height(entities[1].position.x, entities[1].position.y - boatWidth, time);
+        float rightH   = get_wave_height(entities[1].position.x, entities[1].position.y + boatWidth, time);
+        float pitch = atan2f(backwardH - forwardH, boatLength * 10.0f);
+        float roll  = atan2f(leftH - rightH, boatWidth * 10.0f);
 
-        // entities[1].rotation.x = roll * 180.0f / 3.14159f;
-        // entities[1].rotation.y = pitch * 180.0f / 3.14159f;
-
-        // Matrix4x4 anotherView = LookAt((Vector3){-2, 0, 0}, entities[1].position, camUp);
-        // Matrix4x4 anotherProjection = CreatePrespectiveProjectionMatrix((f32)SCREEN_WIDTH / (f32)SCREEN_HEIGHT, fov, 0.1f, 50.0f);
+        entities[1].rotation.x = 10.0 * roll * 180.0f / 3.14159f;
+        entities[1].rotation.y = 10.0 * pitch * 180.0f / 3.14159f;
         
         Matrix4x4 view = LookAt(camPosition, entities[1].position, camUp);
-        Matrix4x4 projection = CreatePrespectiveProjectionMatrix((f32)SCREEN_WIDTH / (f32)SCREEN_HEIGHT, fov, 0.01f, 50.0f);
+        Matrix4x4 projection = CreatePrespectiveProjectionMatrix((f32)SCREEN_WIDTH / (f32)SCREEN_HEIGHT, fov, 0.01f, 20.0f);
 
         Vector4 frustumCorners[8] = {0};
-        // calculate_frustam_corners_world_space(anotherProjection, anotherView, frustumCorners);
         calculate_frustam_corners_world_space(projection, view, frustumCorners);
 
         float minX = FLT_MAX, minY = FLT_MAX, minZ = FLT_MAX;
@@ -373,40 +399,6 @@ int main(int argc, char *argv[])
             maxY = fmaxf(maxY, cornerLightPos.y);
             maxZ = fmaxf(maxZ, cornerLightPos.z) + 10;
         }
-
-        // printf("minX: %f, minY: %f, minZ: %f\n", minX, minY, minZ);
-        // printf("maxX: %f, maxY: %f, maxZ: %f\n", maxX, maxY, maxZ);
-
-        // Vector4 boxCornersL[8] = {
-        //     {minX, minY, minZ, 1.0}, 
-        //     {maxX, minY, minZ, 1.0},
-        //     {minX, maxY, minZ, 1.0}, 
-        //     {maxX, maxY, minZ, 1.0},
-        //     {minX, minY, maxZ, 1.0}, 
-        //     {maxX, minY, maxZ, 1.0},
-        //     {minX, maxY, maxZ, 1.0}, 
-        //     {maxX, maxY, maxZ, 1.0},
-        // };
-
-        // Matrix4x4 shadowPassViewInv = Matrix4x4Inverse(shadowPassView);
-
-        // for(int n = 0; n < 8; n++) {
-        //     boxCornersL[n] = Matrix4x4MultiplyVector4(shadowPassViewInv, boxCornersL[n]);
-        // }
-
-        // glUseProgram(debugShader);
-        // u32 viewLoc = glGetUniformLocation(debugShader, "view");
-        // u32 projLoc = glGetUniformLocation(debugShader, "projection");
-        // u32 colLoc = glGetUniformLocation(debugShader, "color");
-
-        // glUniformMatrix4fv(viewLoc, 1, GL_TRUE, (f32 *)view.mat);
-        // glUniformMatrix4fv(projLoc, 1, GL_TRUE, (f32 *)projection.mat);
-        // glUniform3fv(colLoc, 1, (f32*)&(Vector3){.x = 1.0f, .y = 0.0f, .z = 0.0f});
-
-        // draw_debug_frustum(frustumCorners, debugShader);
-
-        // glUniform3fv(colLoc, 1, (f32*)&(Vector3){.x = 1.0f, .y = 1.0f, .z = 0.0f});
-        // draw_debug_frustum(boxCornersL, debugShader);
 
         Matrix4x4 shadowPassProjection = CreateOrthoProjectionMatrix(maxX, minX, minY, maxY, minZ, maxZ);
         shadow_pass(entities, entityCount,  shadowFBO, shadowShader, shadowPassProjection, shadowPassView, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -473,7 +465,7 @@ int main(int argc, char *argv[])
             glBindTexture(GL_TEXTURE_2D, reflectionMap);
             glUniform1i(glGetUniformLocation(shader, "reflectionMap"), 2);
 
-            glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMap);
+            // glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMap);
 
             u32 outlineColotLoc = glGetUniformLocation(shader, "color");
 
