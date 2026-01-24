@@ -1,13 +1,16 @@
 #version 330 core
-in vec2 TexCoords;
-out vec4 color;
 
-uniform sampler2D text;
-uniform vec3 textColor;
+in vec2 TexCoord;
+in vec4 Color;
+
+out vec4 fragColor;
+
+uniform sampler2D fontAtlas;
 
 void main()
 {    
-    vec4 sampled = vec4(1.0, 1.0, 1.0, texture(text, TexCoords).r);
-    color = vec4(vec3(1.0, 1.0, 1.0), 1.0) * sampled;
-    // color = vec4(1.0, 1.0, 1.0, 1.0);
+    float alpha = texture(fontAtlas, TexCoord).r;
+    float width = fwidth(alpha);
+    alpha = smoothstep(0.5 - width, 0.5 + width, alpha);
+    fragColor = vec4(Color.rgb, alpha * Color.a);
 }  
